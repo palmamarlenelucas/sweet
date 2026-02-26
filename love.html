@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIVA - Saúde e Apoio</title>
+    <style>
+        :root {
+            --primary: #00695c;
+            --primary-light: #439671;
+            --secondary: #1565c0;
+            --accent: #ffa000;
+            --danger: #e53935;
+            --bg: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            --font-size-base: 16px;
+        }
+
+        /* Classe de Alto Contraste */
+        .high-contrast {
+            --primary: #ffff00;
+            --primary-light: #ffff00;
+            --secondary: #ffffff;
+            --bg: #000000;
+            --text-main: #ffffff;
+            --text-muted: #ffffff;
+            --white: #000000;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); 
+            color: var(--text-main); 
+            line-height: 1.6; 
+            font-size: var(--font-size-base);
+        }
+
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 24px;
+            max-width: 480px;
+            margin: 0 auto;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .screen.active { display: flex; flex-direction: column; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .header, .community-header { 
+            display: flex; 
+            align-items: center; 
+            margin-bottom: 20px; 
+            gap: 15px; 
+        }
+
+        .community-header img { width: 40px; }
+
+        h1 { font-size: 2rem; color: var(--primary); text-align: center; }
+        h2 { font-size: 1.2rem; font-weight: 700; }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+            margin-top: 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn.success { background: #2e7d32; }
+        .btn.risco { background: var(--danger); }
+
+        input, select, textarea { 
+            width: 100%; 
+            padding: 12px; 
+            margin: 8px 0; 
+            border: 1px solid #cbd5e1; 
+            border-radius: 10px; 
+        }
+
+        .nav-bar {
+            position: sticky;
+            bottom: 10px;
+            display: flex;
+            justify-content: space-around;
+            background: var(--white);
+            padding: 12px;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            margin-top: auto;
+        }
+
+        .nav-item { cursor: pointer; font-size: 20px; background: none; border: none; }
+
+        /* Estilo para Chat */
+        .chat-messages, .chat-messages-ia {
+            height: 150px;
+            overflow-y: auto;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .msg { padding: 8px; border-radius: 8px; font-size: 14px; max-width: 80%; }
+        .msg.user { background: var(--primary); color: white; align-self: flex-end; }
+        .msg.bot { background: #e2e8f0; align-self: flex-start; }
+
+        .accessibility-tools {
+            display: flex; gap: 5px; justify-content: center; padding: 10px;
+        }
+        .tool-btn { padding: 5px 10px; border-radius: 5px; border: 1px solid #ddd; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<!-- BARRA ACESSIBILIDADE -->
+<div class="accessibility-tools">
+    <button class="tool-btn" onclick="toggleContrast()">🌓 Contraste</button>
+    <button class="tool-btn" onclick="changeFontSize(2)">A+</button>
+    <button class="tool-btn" onclick="changeFontSize(-2)">A-</button>
+</div>
+
+<!-- ================= WELCOME ================= -->
+<section id="welcome" class="screen active">
+    <div style="text-align: center; margin: auto 0;">
+        <img src="Logo VIVA_ Saúde, Apoio e Esperança (9).png" alt="Logo VIVA" onerror="this.src='https://via.placeholder.com/150?text=VIVA'" style="max-width: 150px;">
+        <h1>VIVA</h1>
+        <p>Saúde digna, para pessoas vivendo com HIV</p>
+        <button class="btn" onclick="goTo('cadastro')">Começar</button>
+    </div>
+</section>
+
+<!-- ================= CADASTRO ================= -->
+<section id="cadastro" class="screen">
+    <header class="header">
+        <button class="tool-btn" onclick="goTo('welcome')">←</button>
+        <h2>Criar Conta</h2>
+    </header>
+    <div class="card">
+        <label>Nome ou Apelido</label>
+        <input type="text" id="reg-nome" placeholder="Ex: Esperança14">
+
+        <label>Número de Telefone</label>
+        <input type="tel" placeholder="Ex: 84xxxxxxx">
+
+        <label>Senha</label>
+        <input type="password" placeholder="Ex: senha123">
+
+        <p style="font-size: 12px; color: var(--text-muted); margin: 10px 0;">
+            🔐 Cadastro 100% anónimo <br>
+            Nenhum dado clínico solicitado
+        </p>
+
+        <button class="btn" onclick="realizarCadastro()">Cadastrar</button>
+    </div>
+</section>
+
+<!-- ================= LEMBRETE ================= -->
+<section id="lembrete" class="screen">
+    <header class="header">
+        <button class="tool-btn" onclick="goTo('cadastro')">←</button>
+        <h2>Lembrete / Alarme</h2>
+    </header>
+
+    <div class="card">
+        <label>⏰ Definir Alarme da Medicação</label> 
+        <input type="time">
+
+        <label>🎵 Escolher Música</label> 
+        <select id="musicaSelect">
+            <option>sedative-110241.mp3</option>
+            <option>Beijo de vaqueiro.mp3</option>
+            <option>Bruno Mars - Talking to the Moon.mp3</option>
+            <option>Bruno Mars - It Will Rain.mp3</option>
+            <option>Bruno Mars - Treasure.mp3</option>
+            <option>Celso-Notico-Ntlhango-Wa-Vatxopi.mp3</option>
+            <option>Justino-Ubakka-Khoma.mp3</option>
+            <option>FREE-BEATS-Amapiano.mp3</option>
+            <option>Justino-Ubakka-Xikweneti.mp3</option>
+            <option>Liloca-Xavito.mp3</option>
+            <option>Wenda-Wazimu-Polite-Notice.mp3</option>
+            <option>Liloca-Nimukumile.mp3</option>
+            <option>Justino-Ubakka-Ukwini.mp3</option>
+            <option>Justino-Ubakka-Madzukutani.mp3</option>
+            <option>Justino-Ubakka-Khoma.mp3</option>
+            <option>Lizha James - Só Mais uma Vez.mp3</option>
+        </select>
+
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button class="btn success" onclick="registrarDose('regular')">✔ Tomei</button>
+            <button class="btn risco" onclick="registrarDose('risco')">✖ Não consegui</button>
+        </div>
+
+        <p style="font-size: 13px; font-style: italic; margin-top: 15px; text-align: center;">
+            🌱 “Você está fazendo o melhor que pode. Um dia de cada vez.”
+        </p>
+
+        <button class="btn" onclick="goTo('comunidade')">Ir para Comunidade</button>
+    </div>
+</section>
+
+<!-- ================= COMUNIDADE ================= -->
+<section id="comunidade" class="screen">
+    <header class="community-header">
+        <img src="Logo VIVA_ Saúde, Apoio e Esperança (9).png" alt="Logo" onerror="this.src='https://via.placeholder.com/40'">
+        <h2 style="flex:1">Comunidade</h2>
+        <div class="community-icons">
+            <button class="nav-item" onclick="goTo('chat')">💬</button>
+            <button class="nav-item" onclick="goTo('estatisticas')">📊</button>
+        </div>
+    </header>
+
+    <div class="card">
+        <textarea id="postInput" placeholder="Partilhe algo para apoiar alguém…"></textarea>
+        <button class="btn" onclick="publicarPost()">Publicar</button>
+    </div>
+
+    <div id="postsContainer"></div>
+
+    <nav class="nav-bar">
+        <button class="nav-item" onclick="goTo('dashboard')">🏠</button>
+        <button class="nav-item" onclick="goTo('comunidade')">👥</button>
+        <button class="nav-item" onclick="goTo('chat')">💬</button>
+        <button class="nav-item" onclick="goTo('estatisticas')">📊</button>
+    </nav>
+</section>
+
+<!-- ================= CHAT ================= -->
+<section id="chat" class="screen">
+    <header class="header">
+        <button class="tool-btn" onclick="goTo('comunidade')">←</button>
+        <h2>Chat e IA</h2>
+    </header>
+
+    <div class="card">
+        <h3>🤖 Assistente Virtual</h3>
+        <div id="mensagensIA" class="chat-messages-ia"></div>
+        <div style="display:flex; gap:5px;">
+            <input type="text" id="iaInput" placeholder="💡 Perguntar à IA…">
+            <button class="btn" style="width:auto; margin:0;" onclick="perguntarIA()">↑</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>👥 Chat Geral</h3>
+        <div id="mensagens" class="chat-messages"></div>
+        <div style="display:flex; gap:5px;">
+            <input type="text" id="chatInput" placeholder="💬 Mensagem…">
+            <button class="btn" style="width:auto; margin:0;" onclick="enviarMensagem()">↑</button>
+        </div>
+    </div>
+</section>
+
+<!-- ================= ESTATÍSTICAS ================= -->
+<section id="estatisticas" class="screen">
+    <header class="header">
+        <button class="tool-btn" onclick="goTo('comunidade')">←</button>
+        <h2>Estatísticas Gerais</h2>
+    </header>
+
+    <div class="card">
+        <p>Regular: <strong id="stat-regular">0</strong></p>
+        <progress id="progress-regular" value="0" max="100" style="width:100%"></progress>
+        
+        <p>Em Risco: <strong id="stat-risco">0</strong></p>
+        <progress id="progress-risco" value="0" max="100" style="width:100%"></progress>
+    </div>
+</section>
+
+<script>
+/* ================= LOGICA E ORGANIZAÇÃO JS ================= */
+
+// Estado Global
+let stats = { regular: 0, risco: 0 };
+let fontSize = 16;
+let usuarioAtual = "Anónimo";
+
+// 1. Navegação
+function goTo(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(screenId);
+    if(target) target.classList.add('active');
+    window.scrollTo(0,0);
+}
+
+// 2. Cadastro -> Fluxo para Próxima Tela
+function realizarCadastro() {
+    const nome = document.getElementById('reg-nome').value.trim();
+    if(nome !== "") usuarioAtual = nome;
+    
+    // Mostra feedback e vai para o Lembrete
+    alert("Bem-vindo(a), " + usuarioAtual + "! Vamos definir seu alarme.");
+    goTo('lembrete');
+}
+
+// 3. Acessibilidade
+function toggleContrast() {
+    document.body.classList.toggle('high-contrast');
+}
+
+function changeFontSize(delta) {
+    fontSize += delta;
+    document.documentElement.style.setProperty('--font-size-base', fontSize + 'px');
+}
+
+// 4. Lembrete e Estatísticas
+function registrarDose(tipo) {
+    if(tipo === 'regular') {
+        stats.regular++;
+        alert("Parabéns! Continue cuidando da sua saúde.");
+    } else {
+        stats.risco++;
+        alert("Não desista. Amanhã é uma nova oportunidade.");
+    }
+    atualizarEstatisticas();
+}
+
+function atualizarEstatisticas() {
+    document.getElementById("stat-regular").textContent = stats.regular;
+    document.getElementById("stat-risco").textContent = stats.risco;
+
+    let total = stats.regular + stats.risco;
+    if(total > 0) {
+        document.getElementById("progress-regular").value = (stats.regular / total) * 100;
+        document.getElementById("progress-risco").value = (stats.risco / total) * 100;
+    }
+}
+
+// 5. Comunidade (Posts)
+function publicarPost() {
+    const input = document.getElementById('postInput');
+    const texto = input.value.trim();
+    if(!texto) return;
+
+    const container = document.getElementById('postsContainer');
+    const post = document.createElement('div');
+    post.className = 'card';
+    post.innerHTML = `<strong>👤 ${usuarioAtual}:</strong><br>${texto}`;
+    
+    container.prepend(post);
+    input.value = "";
+}
+
+// 6. Mensagens e IA
+function enviarMensagem() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if(!msg) return;
+
+    const container = document.getElementById('mensagens');
+    const div = document.createElement('div');
+    div.className = 'msg user';
+    div.textContent = msg;
+    container.appendChild(div);
+    input.value = "";
+    container.scrollTop = container.scrollHeight;
+}
+
+function perguntarIA() {
+    const input = document.getElementById('iaInput');
+    const pergunta = input.value.trim().toLowerCase();
+    if(!pergunta) return;
+
+    const container = document.getElementById('mensagensIA');
+    
+    // Mensagem do usuário
+    const uDiv = document.createElement('div');
+    uDiv.className = 'msg user';
+    uDiv.textContent = input.value;
+    container.appendChild(uDiv);
+
+    // Resposta da IA
+    setTimeout(() => {
+        const rDiv = document.createElement('div');
+        rDiv.className = 'msg bot';
+        
+        if(pergunta.includes("medicação") || pergunta.includes("remédio")) {
+            rDiv.textContent = "⏰ A regularidade é a chave. Tente tomar sempre no mesmo horário.";
+        } else if(pergunta.includes("medo") || pergunta.includes("triste")) {
+            rDiv.textContent = "🌱 O que você sente é válido. A comunidade VIVA está aqui para te apoiar.";
+        } else {
+            rDiv.textContent = "💚 Estou aqui para ajudar. Você é forte!";
+        }
+        
+        container.appendChild(rDiv);
+        container.scrollTop = container.scrollHeight;
+    }, 600);
+
+    input.value = "";
+}
+
+// Inicialização
+window.onload = () => {
+    atualizarEstatisticas();
+};
+</script>
+
+</body>
+</html>
